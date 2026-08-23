@@ -1,0 +1,32 @@
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_templates_suffix: ""
+project_name:
+  type: str
+  help: Project display name
+  default: Tabular ML Project
+project_slug:
+  type: str
+  help: Lowercase project slug (letters, numbers, hyphens)
+  default: tabular-ml-project
+  validator: >-
+    {% if not (project_slug | regex_search('^[a-z0-9][a-z0-9-]*$')) %}Use lowercase letters, numbers, and hyphens.{% endif %}
+package_name:
+  type: str
+  help: Python package name
+  default: tabular_ml_project
+  validator: >-
+    {% if not (package_name | regex_search('^[a-z][a-z0-9_]*$')) %}Use a valid lowercase Python package name.{% endif %}
+description:
+  type: str
+  help: Short project description
+  default: Reproducible tabular machine-learning project
+author_name:
+  type: str
+  help: Author or team name
+  default: Data Science Team
+python_version:
+  type: str
+  help: Python version
+  default: "3.12"
+  when: false

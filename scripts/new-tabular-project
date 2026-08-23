@@ -1,0 +1,41 @@
+#!/usr/bin/env zsh
+
+set -euo pipefail
+
+usage() {
+  print "Usage: ${0:t} <project-slug> [destination]"
+  print "Example: ${0:t} credit-card-fraud-v2"
+}
+
+if (( $# < 1 || $# > 2 )); then
+  usage >&2
+  exit 64
+fi
+
+slug="$1"
+if [[ ! "$slug" =~ '^[a-z0-9][a-z0-9-]*$' ]]; then
+  print "Invalid project slug: use lowercase letters, numbers, and hyphens." >&2
+  exit 64
+fi
+
+template_root="${0:A:h:h}"
+destination="${2:-${template_root:h}/$slug}"
+if [[ "$destination" != /* ]]; then
+  destination="$PWD/$destination"
+fi
+
+if [[ -e "$destination" || -L "$destination" ]]; then
+  print "Destination already exists: $destination" >&2
+  exit 73
+fi
+
+copier_bin="${COPIER_BIN:-copier}"
+if ! command -v "$copier_bin" >/dev/null 2>&1; then
+  print "Copier was not found. Install it in an isolated environment or set COPIER_BIN." >&2
+  exit 69
+fi
+
+print "Generating $destination from $template_root"
+"$copier_bin" copy "$template_root" "$destination" --data "project_slug=$slug"
+print "Generated project: $destination"
+print "Open that folder as the Codex workspace, then run: make setup"

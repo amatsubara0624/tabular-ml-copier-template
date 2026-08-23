@@ -1,0 +1,1 @@
+{{ _copier_answers | combine({'_src_path': 'https://github.com/amatsubara0624/tabular-ml-copier-template.git'}) | to_nice_yaml }}

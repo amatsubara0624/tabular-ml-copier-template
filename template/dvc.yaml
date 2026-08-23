@@ -1,0 +1,8 @@
+stages:
+  features:
+    cmd: uv run dbt run --project-dir dbt --profiles-dir dbt
+    deps:
+      - data/approved/creditcard.parquet
+      - dbt/models/features.sql
+    outs:
+      - data/features/features.parquet

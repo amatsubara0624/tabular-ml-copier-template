@@ -1,0 +1,9 @@
+name: '{{ package_name }}_features'
+version: '1.0.0'
+config-version: 2
+profile: '{{ package_name }}_features'
+model-paths: [models]
+test-paths: [tests]
+models:
+  {{ package_name }}_features:
+    +materialized: external

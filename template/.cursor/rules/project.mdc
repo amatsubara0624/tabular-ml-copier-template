@@ -1,0 +1,10 @@
+---
+description: Project contract and safe ML workflow / 安全なMLワークフローの契約
+alwaysApply: true
+---
+
+変更前に`AGENTS.md`を読みます。Rawデータはリポジトリ外に置き、承認済みParquet
+だけを使い、秘密情報やモデル重みをコミットしません。
+
+Read `AGENTS.md` before changing code. Keep raw data outside the repository,
+use approved Parquet only, and never commit secrets or model weights.

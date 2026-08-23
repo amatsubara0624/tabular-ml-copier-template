@@ -1,0 +1,7 @@
+{{ package_name }}_features:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: data/features/features.duckdb
+      schema: main

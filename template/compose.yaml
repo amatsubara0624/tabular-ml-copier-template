@@ -1,0 +1,95 @@
+name: {{ project_slug }}
+
+services:
+  secure-download:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - ${SECURE_RAW_ROOT:?Set SECURE_RAW_ROOT outside the repository}:/secure/raw:rw
+      - .:/workspace:ro
+    environment:
+      KAGGLE_API_TOKEN: ${KAGGLE_API_TOKEN:?Inject KAGGLE_API_TOKEN at runtime}
+      SECURE_RAW_ROOT: /secure/raw
+    command: ["python", "pipelines/data/download_kaggle.py"]
+
+  secure-etl:
+    image: {{ project_slug }}-dev
+    working_dir: /workspace
+    network_mode: none
+    volumes:
+      - ${SECURE_RAW_ROOT:?Set SECURE_RAW_ROOT outside the repository}:/secure/raw:ro
+      - .:/workspace:ro
+      - ./data/approved:/workspace/data/approved:rw
+    command: ["python", "-m", "secure_etl.approve", "/secure/raw/{{ project_slug }}/creditcard.csv", "/workspace/data/approved/creditcard.parquet", "--manifest", "/workspace/data/approved/manifest.json"]
+
+  dev:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+    image: {{ project_slug }}-dev
+    working_dir: /workspace
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
+    volumes:
+      - .:/workspace:rw
+      - ./data/approved:/workspace/data/approved:ro
+      - ./data/features:/workspace/data/features:rw
+    environment:
+      APPROVED_DATA_ROOT: /workspace/data/approved
+      FEATURE_DATA_ROOT: /workspace/data/features
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+      MLFLOW_S3_ENDPOINT_URL: ${MLFLOW_S3_ENDPOINT_URL:-http://minio:9000}
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mlflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Inject POSTGRES_PASSWORD at runtime}
+      POSTGRES_DB: ${POSTGRES_DB:-mlflow}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Inject MINIO_ROOT_USER at runtime}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Inject MINIO_ROOT_PASSWORD at runtime}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio-data:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on: [minio]
+    entrypoint: ["/bin/sh", "-c"]
+    command: >-
+      "until mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD}; do sleep 2; done;
+      mc mb --ignore-existing local/mlflow; mc mb --ignore-existing local/dvc"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Inject MINIO_ROOT_USER at runtime}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Inject MINIO_ROOT_PASSWORD at runtime}
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.17.2
+    depends_on: [postgres, minio-init]
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:?Inject MINIO_ROOT_USER at runtime}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?Inject MINIO_ROOT_PASSWORD at runtime}
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+    command: >-
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri postgresql://${POSTGRES_USER:-mlflow}:${POSTGRES_PASSWORD:?Inject POSTGRES_PASSWORD at runtime}@postgres:5432/${POSTGRES_DB:-mlflow}
+      --artifacts-destination s3://mlflow
+    ports:
+      - "127.0.0.1:5000:5000"
+
+volumes:
+  postgres-data:
+  minio-data:

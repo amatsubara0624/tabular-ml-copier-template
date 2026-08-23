@@ -1,0 +1,27 @@
+seed: 42
+target_column: Class
+dataset:
+  kaggle_ref: mlg-ulb/creditcardfraud
+  raw_filename: creditcard.csv
+  approved_filename: creditcard.parquet
+split:
+  test_size: 0.2
+  validation_size: 0.2
+  stratify: true
+metrics:
+  primary: average_precision
+  secondary: [roc_auc, precision, recall, f1, brier_score]
+tabpfn:
+  enabled: false
+  model: TabPFN-3
+  cpu_sample_cap: 5000
+  batch_size: 256
+tabicl:
+  enabled: true
+  model: TabICLv2
+  checkpoint_version: tabicl-classifier-v2-20260212.ckpt
+  cpu_sample_cap: 5000
+  test_sample_cap: 2000
+  n_estimators: 1
+  device: cpu
+  offload_mode: disk
