@@ -1,24 +1,40 @@
 # Tabular ML Copier Template
 
-Copier template for secure, reproducible tabular machine-learning projects.
+Copier template for reproducible tabular machine-learning projects. It generates
+data preparation, model training and evaluation, and local serving workflows.
+Raw data stays outside the project. The development stack uses approved Parquet
+inputs with local PostgreSQL, MinIO, and MLflow services.
 
 ## Generate a project
 
-```bash
-copier copy . /path/to/new-project
+With Git and [Copier](https://copier.readthedocs.io/) installed, run:
+
+```sh
+git clone https://github.com/amatsubara0624/tabular-ml-copier-template.git
+cd tabular-ml-copier-template
+copier copy . ../my-tabular-project
 ```
 
-The generated project keeps raw data outside the repository, uses approved
-Parquet data for development, and provides a local Postgres + MinIO + MLflow
-stack. The template contains no credentials or model weights.
+Open the generated project and follow its README. Local setup requires
+Python 3.12 or newer, uv, and Docker with the Compose plugin. The generated
+project includes a template for runtime environment variables. Supply secrets
+through 1Password Developer Environments when using credential-backed commands.
 
-## Trust and secrets
+## Trust and validation
 
-The template intentionally has no Copier `_tasks`. Run generated-project
-commands explicitly after review. Inject secrets at runtime with your 1Password
-Developer Environment; never commit `.env` files or secret values.
+The template defines no Copier `_tasks`. Review the generated commands before
+running them. The repository includes no datasets, model checkpoints, or
+credential values.
 
-## Validation
+To run the template tests with Copier and pytest available:
 
-The template test suite renders two projects and checks for unresolved Jinja,
-secret-like values, unsafe Docker mounts, and expected interfaces.
+```sh
+python3 -m pytest -q tests
+```
+
+## License
+
+The original template code and documentation are available under the
+[MIT License](LICENSE). Generated projects include the template's copyright
+and license notice. Datasets, models, checkpoints, and external dependencies
+are subject to their own terms.

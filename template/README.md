@@ -54,15 +54,14 @@ reproduce-with-tabpfn`.
 
 ## 新規プロジェクト生成 / New project generation
 
-テンプレートリポジトリの`/scripts/new-tabular-project`を使うと、slugだけで
-新規プロジェクトを生成できます。生成先を省略すると`templetes`直下に作成します。
+テンプレートのチェックアウトで `./scripts/new-tabular-project` を実行すると、slugから新規プロジェクトを生成できます。生成先を省略すると、テンプレートの隣にプロジェクトを作成します。
 
 ```bash
-./scripts/new-tabular-project <project-slug>
+./scripts/new-tabular-project my-tabular-project
 ```
 
-The `/scripts/new-tabular-project` launcher creates a new project from this
-template. It asks the remaining Copier questions interactively and places the
+Run the launcher above from the template checkout. It asks the remaining
+Copier questions interactively and places the
 default destination beside the template. Open the generated folder as the
 Codex workspace before running `make setup`.
 
@@ -89,3 +88,9 @@ The template does not auto-promote a model. It records comparable metrics and
 provenance in MLflow; a human chooses the model and an approved threshold. The
 primary metric is Average Precision (PR-AUC), with calibration and error
 diagnostics included.
+
+## ライセンス / License
+
+テンプレートに由来するコードと文章は [MIT License](LICENSE) に従います。再配布する際は、元の著作権表示とライセンス文を同梱してください。データ、モデル、外部依存関係にはそれぞれの利用条件が適用されます。
+
+Template-derived code and documentation are provided under the [MIT License](LICENSE). Keep the template notice with redistributed copies of that material. Datasets, models, and dependencies retain their own terms.
